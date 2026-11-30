@@ -1,7 +1,7 @@
 from marshmallow import Schema, fields, validate
 
 
-#output
+
 class ProductOut(Schema):
     id = fields.Int()
     sku = fields.Str()
@@ -12,7 +12,6 @@ class ProductOut(Schema):
     archived = fields.Bool()
 
 
-#input
 class ProductIn(Schema):
     sku = fields.Str(required=True,validate=validate.Length(min=3, max=32))
     name = fields.Str(required=True,validate=validate.Length(min=1, max=255))
@@ -21,13 +20,14 @@ class ProductIn(Schema):
     qty_in_stock = fields.Int(load_default=0,validate=validate.Range(min=0))
 
 
-#patch
+
 class ProductPatch(Schema):
     name = fields.Str(validate=validate.Length(min=1, max=255))
     description = fields.Str(allow_none=True, validate=validate.Length(max=2000))
     price_cents = fields.Int(validate=validate.Range(min=0))
 
 
-#reserve
 class ReserveIn(Schema):
     qty = fields.Int(required=True, validate=validate.Range(min=1))
+
+

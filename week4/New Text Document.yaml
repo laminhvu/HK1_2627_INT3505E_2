@@ -1,0 +1,384 @@
+
+openapi: 3.0.3
+
+info:
+  title: Tasks API
+  version: 1.0.0
+  description: 
+    API quản lý công việc.
+    Hỗ trợ tạo, xem, cập nhật, xóa và tìm kiếm công việc.
+
+servers:
+  - url: http://localhost:5000/api/v1
+    description: Máy chủ phát triển cục bộ
+
+tags:
+  - name: Tasks
+    description: Các thao tác quản lý công việc
+
+
+
+security:
+  - bearerAuth: []
+
+
+
+paths:
+  /tasks:
+    get:
+      tags:
+        - Tasks
+      summary: Lấy danh sách công việc
+      operationId: listTasks
+      description: Lấy danh sách công việc có phân trang và lọc theo trạng thái.
+      parameters:
+        - $ref: '#/components/parameters/PageLimit'
+        - $ref: '#/components/parameters/StatusFilter'
+      responses:
+        '200':
+          description: Lấy danh sách thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    post:
+      tags:
+        - Tasks
+      summary: Tạo công việc mới
+      operationId: createTask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTaskInput'
+      responses:
+        '201':
+          description: Tạo công việc thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /tasks/{taskId}:
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+
+    get:
+      tags:
+        - Tasks
+      summary: Lấy chi tiết công việc
+      operationId: getTaskById
+      responses:
+        '200':
+          description: Lấy thông tin thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+
+
+    patch:
+      tags:
+        - Tasks
+      summary: Cập nhật một phần công việc
+      operationId: patchTask
+      description: Chỉ cập nhật các trường được gửi trong request.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTaskInput'
+      responses:
+        '200':
+          description: Cập nhật thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+    delete:
+      tags:
+        - Tasks
+      summary: Xóa công việc
+      operationId: deleteTask
+      responses:
+        '204':
+          description: Xóa thành công, không trả về nội dung
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    TaskId:
+      name: taskId
+      in: path
+      required: true
+      description: UUID của công việc
+      schema:
+        type: string
+        format: uuid
+      example: 550e8400-e29b-41d4-a716-446655440000
+      
+    PageLimit:
+      name: page
+      in: query
+      required: false
+      description: Số trang, bắt đầu từ 1
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+      example: 1
+
+    StatusFilter:
+      name: status
+      in: query
+      required: false
+      description: Lọc công việc theo trạng thái
+      schema:
+        $ref: '#/components/schemas/TaskStatus'
+
+  schemas:
+    TaskStatus:
+      type: string
+      enum:
+        - TODO
+        - IN_PROGRESS
+        - DONE
+      description: Trạng thái công việc
+      example: IN_PROGRESS
+
+    TaskPriority:
+      type: string
+      enum:
+        - LOW
+        - MEDIUM
+        - HIGH
+      description: Mức độ ưu tiên
+      example: HIGH
+
+    Task:
+      type: object
+      description: Thông tin đầy đủ của một công việc
+      required:
+        - id
+        - title
+        - status
+        - priority
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+          description: Mã công việc do hệ thống tạo
+          example: 550e8400-e29b-41d4-a716-446655440000
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Tiêu đề công việc
+          example: Hoàn thành tài liệu API
+        status:
+          $ref: '#/components/schemas/TaskStatus'
+        priority:
+          $ref: '#/components/schemas/TaskPriority'
+        dueDate:
+          type: string
+          format: date
+          nullable: true
+          description: Ngày hết hạn, có thể không có
+          example: '2026-10-30'
+        assignedTo:
+          type: string
+          format: uuid
+          nullable: true
+          description: UUID người được giao việc
+          example: 123e4567-e89b-12d3-a456-426614174000
+        createdAt:
+          type: string
+          format: date-time
+          readOnly: true
+          description: Thời điểm tạo công việc
+          example: '2026-10-11T09:00:00Z'
+
+    CreateTaskInput:
+      type: object
+      required:
+        - title
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Tiêu đề công việc, không được để trống
+          example: Hoàn thành tài liệu API
+        status:
+          $ref: '#/components/schemas/TaskStatus'
+        priority:
+          $ref: '#/components/schemas/TaskPriority'
+        dueDate:
+          type: string
+          format: date
+          nullable: true
+          example: '2026-10-30'
+        assignedTo:
+          type: string
+          format: uuid
+          nullable: true
+          example: 123e4567-e89b-12d3-a456-426614174000
+
+    UpdateTaskInput:
+      type: object
+      minProperties: 1
+      description: Gửi ít nhất một trường cần cập nhật
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        status:
+          $ref: '#/components/schemas/TaskStatus'
+        priority:
+          $ref: '#/components/schemas/TaskPriority'
+        dueDate:
+          type: string
+          format: date
+          nullable: true
+        assignedTo:
+          type: string
+          format: uuid
+          nullable: true
+
+    TaskPage:
+      type: object
+      required:
+        - items
+        - page
+        - limit
+        - total
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Task'
+        page:
+          type: integer
+          example: 1
+        limit:
+          type: integer
+          example: 10
+        total:
+          type: integer
+          description: Tổng số công việc phù hợp
+          example: 25
+
+    ErrorResponse:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          example: NOT_FOUND
+        message:
+          type: string
+          example: Không tìm thấy công việc
+        details:
+          type: array
+          items:
+            type: string
+          description: Chi tiết lỗi nếu có
+
+    ValidationError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          example: VALIDATION_ERROR
+        message:
+          type: string
+          example: Dữ liệu đầu vào không hợp lệ
+        errors:
+          type: array
+          items:
+            type: object
+            required:
+              - field
+              - message
+            properties:
+              field:
+                type: string
+                example: title
+              message:
+                type: string
+                example: Tiêu đề không được để trống
+
+  responses:
+    BadRequest:
+      description: Request không hợp lệ
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+    Unauthorized:
+      description: Chưa xác thực hoặc token không hợp lệ
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+    NotFound:
+      description: Không tìm thấy công việc
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+    ValidationError:
+      description: Dữ liệu không vượt qua kiểm tra validation
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ValidationError'

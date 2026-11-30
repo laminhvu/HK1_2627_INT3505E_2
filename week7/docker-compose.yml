@@ -1,0 +1,13 @@
+
+services:
+  flask-app:
+    build: .
+    container_name: week7-flask
+    ports:
+      - "5000:5000"
+    volumes:
+      - sqlite_data:/app/instance
+    restart: unless-stopped
+
+volumes:
+  sqlite_data:

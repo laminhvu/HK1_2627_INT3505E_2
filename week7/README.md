@@ -1,3 +1,4 @@
+lab1
 ![alt text](image.png)
 POST
 ![alt text](image-1.png)
@@ -14,3 +15,8 @@ POST reserve đặt trước hàng
 ![alt text](image-9.png)
 ![alt text](image-7.png)
 ![alt text](image-8.png)
+bài 2
+tạo đơn order
+![alt text](image.png)
+tạo order với đồ hết hàng
+![alt text](image-1.png)

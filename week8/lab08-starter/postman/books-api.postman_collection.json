@@ -22,16 +22,37 @@
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));\r\npm.test(\"error body has code/message\", () => pm.expect(pm.response.json()).to.have.any.keys(\"code\", \"message\", \"error\"));"
+                      "pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));",
+                      "pm.test(\"error body has code/message\", () => pm.expect(pm.response.json()).to.have.any.keys(\"code\", \"message\", \"error\"));"
                     ]
                   }
                 }
               ],
               "request": {
                 "method": "POST",
-                "header": [],
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"author\": \"Kleppmann\", \"year\": 2017}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
-                  "raw": ""
+                  "raw": "{{base_url}}/books",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "books"
+                  ]
                 }
               },
               "response": []
@@ -44,7 +65,8 @@
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"404 Not Found\", () => pm.response.to.have.status(404));\r\npm.test(\"error body has code/message\", () => pm.expect(pm.response.json()).to.have.any.keys(\"code\", \"message\", \"error\"));"
+                      "pm.test(\"404 Not Found\", () => pm.response.to.have.status(404));",
+                      "pm.test(\"error body has code/message\", () => pm.expect(pm.response.json()).to.have.any.keys(\"code\", \"message\", \"error\"));"
                     ]
                   }
                 }
@@ -53,7 +75,14 @@
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": ""
+                  "raw": "{{base_url}}/books/9999",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "books",
+                    "9999"
+                  ]
                 }
               },
               "response": []
