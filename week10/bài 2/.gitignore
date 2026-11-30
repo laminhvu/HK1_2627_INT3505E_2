@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Moi truong ao
+venv/
+.venv/
+
+# Bi mat / cau hinh cuc bo
+.env
+
+# File sinh ra khi chay
+*.db
+*.sqlite3
+ketqua_demo.txt
+
+# IDE / he dieu hanh
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
