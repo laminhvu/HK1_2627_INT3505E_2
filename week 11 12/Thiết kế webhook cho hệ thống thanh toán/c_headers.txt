@@ -1,0 +1,11 @@
+Content-Type: application/json
+X-Webhook-Id: evt_01HZX8K3Q9
+X-Webhook-Timestamp: 1796634930
+X-Webhook-Signature: t=1796634930,v1=<hex HMAC-SHA256>
+X-Webhook-Delivery-Attempt: 2
+
+# Chữ ký: HMAC-SHA256(secret, timestamp + "." + raw_body)
+# - secret riêng cho từng merchant, có thể xoay vòng
+# - tính trên raw body (trước khi parse JSON), so sánh constant-time
+# - từ chối nếu timestamp lệch quá ~5 phút (chống replay)
+# - chỉ nhận HTTPS; có thể thêm whitelist IP

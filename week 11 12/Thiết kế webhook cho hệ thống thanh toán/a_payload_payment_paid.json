@@ -1,0 +1,19 @@
+{
+  "id": "evt_01HZX8K3Q9",
+  "type": "payment.paid",
+  "api_version": "2026-12-01",
+  "created_at": "2026-12-07T09:15:30Z",
+  "livemode": true,
+  "data": {
+    "payment_id": "pay_7f3a91c2",
+    "order_id": "ORD-20261207-0042",
+    "status": "paid",
+    "previous_status": "pending",
+    "amount": 250000,
+    "currency": "VND",
+    "method": "card",
+    "paid_at": "2026-12-07T09:15:28Z",
+    "customer": { "id": "cus_4821" },
+    "metadata": { "merchant_ref": "INV-8891" }
+  }
+}
